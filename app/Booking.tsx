@@ -181,7 +181,7 @@ export function Booking({ business }: { business: Business }) {
   async function pickFile(f?: File) {
     if (!f) return
     const small = await shrink(f)
-    if (small.size > 5_000_000) return setError('That file is too large (max 5 MB)')
+    if (small.size > 4_000_000) return setError('That file is too large (max 4 MB)')
     setError('')
     setLicence(small)
     setPreview((old) => { URL.revokeObjectURL(old); return small.type.startsWith('image/') ? URL.createObjectURL(small) : '' })

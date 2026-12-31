@@ -7,7 +7,7 @@ import { notifyOwner } from '@/lib/push'
 import { availableCars, priceFor, readTrip } from '@/lib/trip'
 
 export const POST = route(async (req) => {
-  if (Number(req.headers.get('content-length')) > 6_000_000) throw new HttpError('Licence file is too large (max 5 MB)', 413)
+  if (Number(req.headers.get('content-length')) > 4_500_000) throw new HttpError('Licence file is too large (max 4 MB)', 413)
   const form = await req.formData().catch(() => null)
   if (!form) throw new HttpError('Invalid request')
   if (form.get('website')) throw new HttpError('Invalid request') // honeypot: real users never see this field
@@ -26,7 +26,7 @@ export const POST = route(async (req) => {
 
   const file = form.get('licence')
   if (!(file instanceof File) || !file.size) throw new HttpError('Upload a photo of your driving licence')
-  if (file.size > 5_000_000) throw new HttpError('Licence file is too large (max 5 MB)', 413)
+  if (file.size > 4_000_000) throw new HttpError('Licence file is too large (max 4 MB)', 413)
   const licence = Buffer.from(await file.arrayBuffer())
   const type = sniffType(licence)
   if (!type) throw new HttpError('Licence must be a JPG, PNG, WebP or PDF')

@@ -26,9 +26,10 @@ const SCHEMA = [
 
 async function connect(): Promise<Run> {
   let run: Run
-  if (process.env.DATABASE_URL) {
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL // Neon sets the first, Supabase the second
+  if (url) {
     const postgres = (await import('postgres')).default
-    const sql = postgres(process.env.DATABASE_URL, { max: 5, prepare: false })
+    const sql = postgres(url, { max: 5, prepare: false })
     run = async (q, p = []) => [...(await sql.unsafe(q, p as any[]))] as any
   } else {
     const { PGlite } = await import('@electric-sql/pglite')

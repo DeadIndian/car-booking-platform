@@ -3,6 +3,8 @@ export default {
   serverExternalPackages: ['@electric-sql/pglite'],
   devIndicators: false,
   agentRules: false,
+  // the first run reads the sample car photos from disk, so ship them with the server code
+  outputFileTracingIncludes: { '/**': ['./seed-assets/cars/*'] },
   async headers() {
     return [
       {
