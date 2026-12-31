@@ -1,0 +1,108 @@
+/*
+ * Raj Drives splash: "drawing board to driveway", 3 s.
+ * Base styles describe the finished frame and every keyframe animates *from* something,
+ * so with animations off (reduced motion) the completed car and wordmark simply show.
+ */
+.splash.rd-splash {
+  --settle: cubic-bezier(.16, 1, .3, 1);
+  --lock: cubic-bezier(.3, 1.28, .5, 1);
+  position: fixed; inset: 0; z-index: 3000; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 6vh, 56px);
+  background: radial-gradient(120% 60% at 50% 42%, #1b1b1f 0%, #0b0b0c 70%) #0b0b0c;
+  color: #fff; cursor: pointer; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  animation: rd-leave .32s ease-in 2.72s both;
+}
+html.seen .splash { display: none }
+/* Separate keyframe name: reusing rd-leave would retime the running animation and cut instead of fade. */
+.splash.rd-skip { animation: rd-skip .22s ease-out both }
+
+.rd-stage { width: min(98vw, 860px); height: auto; flex: none; overflow: visible; animation: rd-camera 2.5s var(--settle) both }
+
+/* 1. Drawing */
+.rd-guides path, .rd-lines path { fill: none; stroke-dasharray: 1; stroke-linecap: butt }
+.rd-guides path { stroke: #fff; stroke-width: 2; stroke-opacity: .2; animation: rd-draw .7s var(--settle) both }
+.rd-guides path + path { animation: rd-draw .5s var(--settle) .15s both, rd-out .3s linear 1.5s forwards }
+.rd-lines { opacity: 0; animation: rd-hold .35s linear 1.35s both }
+.rd-lines path { stroke: #ffb400; stroke-width: 2.8; animation: rd-draw .85s cubic-bezier(.3, .3, .2, 1) both }
+.rd-lines path:nth-of-type(n + 2) { stroke-width: 2.2; animation-duration: .55s; animation-delay: .22s }
+.rd-lines g path { animation-duration: .5s; animation-delay: .1s }
+
+/* 2. Chassis; gone once the bonnet is shut so nothing peeks through the shut lines */
+.rd-under { opacity: 0; animation: rd-hold .08s linear 1.66s both }
+.rd-frame { animation: rd-rise .5s var(--settle) .42s both }
+.rd-spring { animation: rd-rise .4s var(--lock) .62s both }
+.rd-arch { animation: rd-fade .2s linear 1.2s both }
+.rd-shaft { stroke-dasharray: 1; animation: rd-draw .35s var(--settle) .72s both }
+.rd-gear-a { animation: rd-gear-in .4s var(--lock) .5s both, rd-cw 1.6s linear .5s infinite }
+.rd-gear-b { animation: rd-gear-in .4s var(--lock) .58s both, rd-ccw 1s linear .5s infinite }
+.rd-gear-c { animation: rd-gear-in .4s var(--lock) .82s both, rd-ccw 1s linear .5s infinite }
+
+/* Wheels travel 480 units on a 68 unit radius = 404deg, so they roll without slipping. */
+.rd-roll-rear { --from: -480px; --turn: -404deg }
+.rd-roll-front { --from: 480px; --turn: 404deg }
+.rd-roll { animation: rd-travel .7s var(--settle) .62s both, rd-fade .1s linear .62s both }
+.rd-turn { animation: rd-turn .7s var(--settle) .62s both }
+
+/* 3. Panels, each along the axis it is really fitted on */
+.rd-panel { animation: rd-fit .42s var(--settle) both, rd-fade .16s linear both }
+.rd-rear { --x: -120px; animation-delay: 1.06s }
+.rd-front { --x: 120px; animation-delay: 1.12s }
+.rd-doorRear { --y: 46px; --s: 1.1; transform-origin: 390px 290px; animation-delay: 1.2s }
+.rd-doorFront { --y: 46px; --s: 1.1; transform-origin: 556px 290px; animation-delay: 1.27s }
+.rd-roof { --y: -110px; animation-delay: 1.3s }
+.rd-hood { transform-origin: 676px 210px; animation: rd-shut .34s cubic-bezier(.6, 0, .9, .5) 1.36s both, rd-fade .14s linear 1.3s both }
+.rd-body { animation: rd-thud .34s ease-out 1.69s both }
+
+/* 4. Paint: a clipped window slides over while its content counter-slides. */
+.rd-wipe { animation: rd-wipe .62s cubic-bezier(.5, 0, .3, 1) 1.72s both }
+.rd-wipe-in { animation: rd-unwipe .62s cubic-bezier(.5, 0, .3, 1) 1.72s both }
+.rd-edge { opacity: 0; animation: rd-glint .62s linear 1.72s both }
+
+/* 5. Ignition */
+.rd-lights { animation: rd-ignite .38s linear 2.2s both }
+.rd-beam { transform-origin: 940px 401px; animation: rd-beam .4s var(--settle) 2.26s both }
+.rd-floor { animation: rd-fade .5s ease-out 1.9s both }
+.rd-shadow { animation: rd-fade .3s linear 1.1s both }
+
+/* Lockup */
+.rd-lockup { display: flex; align-items: center; gap: .34em; font-size: clamp(38px, 11.5vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.15 }
+.rd-mark { display: flex; animation: rd-mark .75s var(--settle) 1.82s both }
+.rd-mark svg { width: .86em; height: .86em }
+.rd-word { overflow: hidden; padding: .04em .06em .16em 0; margin-bottom: -.12em }
+.rd-word span { display: block; animation: rd-word .6s var(--settle) 1.94s both }
+
+@keyframes rd-leave { to { opacity: 0; visibility: hidden } }
+@keyframes rd-skip { to { opacity: 0; visibility: hidden } }
+@keyframes rd-camera { from { transform: scale(1.07) } }
+@keyframes rd-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes rd-hold { from { opacity: 1 } }
+@keyframes rd-fade { from { opacity: 0 } }
+@keyframes rd-out { to { opacity: 0 } }
+@keyframes rd-rise { from { opacity: 0; transform: translateY(44px) } }
+@keyframes rd-gear-in { from { scale: 0 } }
+@keyframes rd-cw { to { transform: rotate(360deg) } }
+@keyframes rd-ccw { to { transform: rotate(-360deg) } }
+@keyframes rd-travel { from { transform: translateX(var(--from)) } }
+@keyframes rd-turn { from { transform: rotate(var(--turn)) } }
+@keyframes rd-fit { from { transform: translate(var(--x, 0), var(--y, 0)) scale(var(--s, 1)) } }
+@keyframes rd-shut { from { transform: rotate(-34deg) } }
+@keyframes rd-thud { 0%, 100% { transform: none } 35% { transform: translateY(6px) } 70% { transform: translateY(-1.5px) } }
+@keyframes rd-wipe { from { transform: translateX(-1130px) } }
+@keyframes rd-unwipe { from { transform: translateX(1130px) } }
+@keyframes rd-glint { 0%, 100% { opacity: 0 } 12%, 80% { opacity: 1 } }
+@keyframes rd-ignite { 0% { opacity: 0 } 18% { opacity: .9 } 34% { opacity: .15 } 60%, 100% { opacity: 1 } }
+@keyframes rd-beam { from { transform: scaleX(.2); opacity: 0 } }
+@keyframes rd-mark { from { transform: rotate(-270deg) scale(0) } }
+@keyframes rd-word { from { transform: translateY(108%) } }
+
+@media (max-width: 600px) {
+  .rd-guides path { stroke-width: 2.6 }
+  .rd-lines path { stroke-width: 3.8 }
+  .rd-lines path:nth-of-type(n + 2) { stroke-width: 3 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash.rd-splash * { animation: none !important }
+  .splash.rd-splash:not(.rd-skip) { animation: rd-leave .3s linear 1.1s both !important }
+  .splash.rd-skip { animation: rd-skip .15s linear both !important }
+  .rd-guides path + path { opacity: 0 }
+}
